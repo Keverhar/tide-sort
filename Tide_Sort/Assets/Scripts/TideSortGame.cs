@@ -26,6 +26,7 @@ public class TideSortGame : MonoBehaviour
     const float ItemSize = 0.8f;
     const float ItemGap = 0.9f;
     const float LiftHeight = 0.7f;
+    const float AutoAdvanceDelay = 1.2f; // seconds after solving before the next level loads
 
     int levelIndex;
     int moves;
@@ -57,6 +58,7 @@ public class TideSortGame : MonoBehaviour
 
     void LoadLevel(int index)
     {
+        CancelInvoke(nameof(NextLevel));
         foreach (var p in pools) Destroy(p.gameObject);
         pools.Clear();
         visuals.Clear();
@@ -128,7 +130,7 @@ public class TideSortGame : MonoBehaviour
 
     void HandleTap(Vector3 world)
     {
-        if (won) { LoadLevel(levelIndex + 1); return; }
+        if (won) { NextLevel(); return; }
 
         TidePool tapped = null;
         foreach (var p in pools)
@@ -169,8 +171,11 @@ public class TideSortGame : MonoBehaviour
     {
         foreach (var p in pools) if (!p.IsSolved()) return;
         won = true;
-        Debug.Log($"Level {levelIndex + 1} solved in {moves} moves. Tap to continue.");
+        Debug.Log($"Level {levelIndex + 1} solved in {moves} moves. Next level shortly.");
+        Invoke(nameof(NextLevel), AutoAdvanceDelay);
     }
+
+    void NextLevel() => LoadLevel(levelIndex + 1);
 
     void RefreshAll()
     {
@@ -202,7 +207,7 @@ public class TideSortGame : MonoBehaviour
         var style = new GUIStyle(GUI.skin.label) { fontSize = 28 };
         style.normal.textColor = Color.white;
         GUI.Label(new Rect(20, 20, 800, 40), $"Level {levelIndex + 1}   Moves: {moves}", style);
-        if (won) GUI.Label(new Rect(20, 60, 800, 40), "Solved! Tap to continue.", style);
+        if (won) GUI.Label(new Rect(20, 60, 800, 40), "Solved!", style);
     }
 
     // Builds a 64x64 white sprite: 0 circle, 1 square, 2 diamond. Tinted via SpriteRenderer.color.
